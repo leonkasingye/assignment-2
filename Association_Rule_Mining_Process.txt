@@ -1,0 +1,135 @@
+ASSOCIATION RULE MINING PROCESS FOR CASSAVA FERTILISER ANALYSIS
+================================================================
+
+1. DATA LOADING & EXPLORATION
+   ┌─────────────────────────────────────────────────────────────┐
+   │                    Cassava_Yield_Data.xlsx                 │
+   │  ┌─────────────┬─────────────┬─────────────┬─────────────┐  │
+   │  │   Season    │    Urea     │     NPK     │  Phosphate  │  │
+   │  ├─────────────┼─────────────┼─────────────┼─────────────┤  │
+   │  │   Spring    │     50      │     30      │     20      │  │
+   │  │   Summer    │     40      │     25      │     15      │  │
+   │  │   Autumn    │     35      │     20      │     10      │  │
+   │  │   Winter    │     30      │     15      │      5      │  │
+   │  └─────────────┴─────────────┴─────────────┴─────────────┘  │
+   └─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │                COLUMN IDENTIFICATION                        │
+   │  • Fertiliser Columns: Urea, NPK, Phosphate, Potash        │
+   │  • Season Columns: Season, Year, Month                     │
+   │  • Data Quality Check: Missing values, Data types          │
+   └─────────────────────────────────────────────────────────────┘
+
+2. TRANSACTION CREATION
+   ┌─────────────────────────────────────────────────────────────┐
+   │                    TRANSACTION DATA                        │
+   │  ┌─────────────┬─────────────────────────────────────────┐ │
+   │  │   Season    │              Fertilizers Used            │ │
+   │  ├─────────────┼─────────────────────────────────────────┤ │
+   │  │   Spring    │        [Urea, NPK, Phosphate]           │ │
+   │  │   Summer    │        [Urea, NPK, Phosphate]           │ │
+   │  │   Autumn    │        [Urea, NPK]                       │ │
+   │  │   Winter    │        [Urea, NPK]                       │ │
+   │  └─────────────┴─────────────────────────────────────────┘ │
+   └─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │                 BINARY MATRIX CONVERSION                   │
+   │  ┌─────────────┬──────┬──────┬─────────────┬─────────────┐ │
+   │  │   Season    │ Urea │ NPK  │ Phosphate   │   Potash    │ │
+   │  ├─────────────┼──────┼──────┼─────────────┼─────────────┤ │
+   │  │   Spring    │  1   │  1   │      1      │      0      │ │
+   │  │   Summer    │  1   │  1   │      1      │      0      │ │
+   │  │   Autumn    │  1   │  1   │      0      │      0      │ │
+   │  │   Winter    │  1   │  1   │      0      │      0      │ │
+   │  └─────────────┴──────┴──────┴─────────────┴─────────────┘ │
+   └─────────────────────────────────────────────────────────────┘
+
+3. APRIORI ALGORITHM
+   ┌─────────────────────────────────────────────────────────────┐
+   │                    FREQUENT ITEMSETS                        │
+   │  ┌─────────────────────┬─────────────────────────────────┐ │
+   │  │     Itemsets        │           Support               │ │
+   │  ├─────────────────────┼─────────────────────────────────┤ │
+   │  │       {Urea}        │              1.0                │ │
+   │  │       {NPK}          │              1.0                │ │
+   │  │    {Phosphate}       │              0.5                │ │
+   │  │    {Urea, NPK}       │              1.0                │ │
+   │  │ {Urea, Phosphate}    │              0.5                │ │
+   │  │ {NPK, Phosphate}     │              0.5                │ │
+   │  │{Urea,NPK,Phosphate}  │              0.5                │ │
+   │  └─────────────────────┴─────────────────────────────────┘ │
+   └─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │                 ASSOCIATION RULES                           │
+   │  ┌─────────────────────┬─────────────┬─────────────┬──────┐ │
+   │  │       Rule          │  Support   │ Confidence  │ Lift │ │
+   │  ├─────────────────────┼─────────────┼─────────────┼──────┤ │
+   │  │   Urea → NPK        │    1.0     │    1.0      │ 1.0  │ │
+   │  │   NPK → Urea        │    1.0     │    1.0      │ 1.0  │ │
+   │  │Urea → Phosphate     │    0.5     │    0.5      │ 1.0  │ │
+   │  │Phosphate → Urea     │    0.5     │    1.0      │ 2.0  │ │
+   │  │NPK → Phosphate      │    0.5     │    0.5      │ 1.0  │ │
+   │  │Phosphate → NPK     │    0.5     │    1.0      │ 2.0  │ │
+   │  └─────────────────────┴─────────────┴─────────────┴──────┘ │
+   └─────────────────────────────────────────────────────────────┘
+
+4. ANALYSIS & INTERPRETATION
+   ┌─────────────────────────────────────────────────────────────┐
+   │                    KEY INSIGHTS                             │
+   │  • Strong Association: Phosphate → Urea (Lift = 2.0)      │
+   │  • Strong Association: Phosphate → NPK (Lift = 2.0)       │
+   │  • Perfect Association: Urea ↔ NPK (Confidence = 1.0)     │
+   │  • Seasonal Pattern: Phosphate used only in Spring/Summer │
+   └─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │                  RECOMMENDATIONS                            │
+   │  • Bundle Phosphate with Urea and NPK for Spring/Summer   │
+   │  • Urea and NPK are complementary and should be used      │
+   │    together in all seasons                                 │
+   │  • Consider seasonal fertiliser purchasing strategies      │
+   │  • Optimize application timing based on associations      │
+   └─────────────────────────────────────────────────────────────┘
+
+5. VISUALIZATIONS
+   ┌─────────────────────────────────────────────────────────────┐
+   │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+   │  │   Support   │  │ Confidence  │  │    Lift     │        │
+   │  │Distribution│  │ vs Lift     │  │Distribution │        │
+   │  │   Histogram │  │ Scatter     │  │   Histogram │        │
+   │  └─────────────┘  └─────────────┘  └─────────────┘        │
+   │                                                             │
+   │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
+   │  │ Top Rules   │  │  Seasonal   │  │   Network   │        │
+   │  │   Bar       │  │   Heatmap   │  │   Graph     │        │
+   │  │   Chart     │  │             │  │             │        │
+   │  └─────────────┘  └─────────────┘  └─────────────┘        │
+   └─────────────────────────────────────────────────────────────┘
+
+METRICS EXPLANATION:
+===================
+• Support: Frequency of itemset occurrence (0.0 to 1.0)
+• Confidence: Probability of consequent given antecedent (0.0 to 1.0)
+• Lift: Association strength (1.0 = independent, >1.0 = positive, <1.0 = negative)
+• Conviction: Measure of rule reliability
+
+THRESHOLDS USED:
+===============
+• Minimum Support: 0.1 (10% of transactions)
+• Minimum Confidence: 0.5 (50% probability)
+• Minimum Lift: 1.0 (positive association)
+
+EXPECTED OUTPUTS:
+================
+• Frequent Itemsets: All itemsets meeting support threshold
+• Association Rules: All rules meeting confidence threshold
+• Visualizations: Charts, graphs, and network diagrams
+• Recommendations: Actionable insights for fertiliser usage
+• Export Files: CSV files with results for further analysis
